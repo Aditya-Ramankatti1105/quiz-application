@@ -146,13 +146,24 @@ public class LoginScreen {
 
         registerBox.getChildren().addAll(registerLabel, registerButton);
 
+        // Back button
+        Button backButton = new Button("← Back");
+        backButton.setPrefWidth(Double.MAX_VALUE);
+        backButton.setPrefHeight(40);
+        backButton.setStyle(getSecondaryButtonStyle());
+        backButton.setOnAction(e -> {
+            LoginSelectionScreen selectionScreen = new LoginSelectionScreen();
+            selectionScreen.show(primaryStage);
+        });
+
         form.getChildren().addAll(
             usernameLabel, usernameField,
             passwordLabel, passwordField,
             errorMessage,
             loginButton,
             new Separator(),
-            registerBox
+            registerBox,
+            backButton
         );
 
         return form;
@@ -162,6 +173,7 @@ public class LoginScreen {
         RegistrationScreen registrationScreen = new RegistrationScreen();
         registrationScreen.show(stage);
     }
+
     private String getTextFieldStyle() {
         return "-fx-border-color: #bdc3c7; -fx-border-radius: 5; -fx-padding: 10; " +
                "-fx-font-size: 12; -fx-border-width: 1;";
@@ -170,4 +182,11 @@ public class LoginScreen {
     private String getButtonStyle(String baseColor, String hoverColor) {
         return "-fx-background-color: " + baseColor + "; -fx-text-fill: white; " +
                "-fx-font-weight: bold; -fx-border-radius: 5; -fx-cursor: hand;";
-    }}
+    }
+
+    private String getSecondaryButtonStyle() {
+        return "-fx-background-color: #95a5a6; -fx-text-fill: white; " +
+               "-fx-font-weight: bold; -fx-border-radius: 5; -fx-cursor: hand;";
+    }
+}
+

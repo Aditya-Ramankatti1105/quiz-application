@@ -2,7 +2,7 @@ package com.quizapp;
 
 import com.quizapp.database.DatabaseConnection;
 import com.quizapp.database.DatabaseInitializer;
-import com.quizapp.ui.LoginScreen;
+import com.quizapp.ui.LoginSelectionScreen;
 import javafx.application.Application;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
@@ -25,9 +25,9 @@ public class QuizApplication extends Application {
                 DatabaseInitializer.initializeDatabase();
             }
 
-            // Show login screen
-            LoginScreen loginScreen = new LoginScreen();
-            loginScreen.show(primaryStage);
+            // Show login selection screen
+            LoginSelectionScreen selectionScreen = new LoginSelectionScreen();
+            selectionScreen.show(primaryStage);
 
         } catch (Exception e) {
             logger.error("Error starting application", e);
