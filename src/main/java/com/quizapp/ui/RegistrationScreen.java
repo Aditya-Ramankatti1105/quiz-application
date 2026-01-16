@@ -7,6 +7,7 @@ import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
@@ -18,85 +19,119 @@ import org.slf4j.LoggerFactory;
 public class RegistrationScreen {
     private static final Logger logger = LoggerFactory.getLogger(RegistrationScreen.class);
     private UserService userService = new UserService();
+    private static final String PRIMARY_COLOR = "#27ae60";
+    private static final String SECONDARY_COLOR = "#2c3e50";
+    private static final String BG_COLOR = "#ecf0f1";
+    private static final String TEXT_LIGHT = "#7f8c8d";
 
     public void show(Stage primaryStage) {
         primaryStage.setTitle("Online Quiz Application - Register");
-        primaryStage.setWidth(500);
-        primaryStage.setHeight(700);
+        primaryStage.setWidth(600);
+        primaryStage.setHeight(850);
         primaryStage.centerOnScreen();
 
-        VBox root = new VBox(15);
-        root.setPadding(new Insets(40));
-        root.setAlignment(Pos.TOP_CENTER);
+        VBox root = new VBox();
+        root.setStyle("-fx-background-color: " + BG_COLOR + ";");
 
-        // Title
-        Label title = new Label("Create Account");
-        title.setStyle("-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: #2c3e50;");
-
-        Label subtitle = new Label("Register to get started");
-        subtitle.setStyle("-fx-font-size: 14; -fx-text-fill: #7f8c8d;");
+        // Header
+        VBox header = createHeader();
+        
+        // Content area
+        VBox contentArea = new VBox(20);
+        contentArea.setPadding(new Insets(30));
+        contentArea.setAlignment(Pos.TOP_CENTER);
+        
+        // Main card
+        VBox card = new VBox(15);
+        card.setPadding(new Insets(40));
+        card.setStyle("-fx-background-color: white; -fx-border-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);");
+        card.setPrefWidth(400);
 
         // Registration Form
         VBox form = createRegistrationForm(primaryStage);
+        card.getChildren().add(form);
 
-        root.getChildren().addAll(title, subtitle, new Separator(), form);
+        contentArea.getChildren().add(card);
+        
+        VBox.setVgrow(contentArea, Priority.ALWAYS);
+        root.getChildren().addAll(header, contentArea);
 
         ScrollPane scrollPane = new ScrollPane(root);
         scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: " + BG_COLOR + ";");
 
         Scene scene = new Scene(scrollPane);
         primaryStage.setScene(scene);
         primaryStage.show();
     }
 
+    private VBox createHeader() {
+        VBox header = new VBox();
+        header.setStyle("-fx-background-color: " + PRIMARY_COLOR + ";");
+        header.setPadding(new Insets(30));
+        header.setAlignment(Pos.CENTER);
+
+        Label title = new Label("📝 Create Your Account");
+        title.setStyle("-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: white;");
+
+        Label subtitle = new Label("Join the Quiz Community");
+        subtitle.setStyle("-fx-font-size: 14; -fx-text-fill: #ecf0f1;");
+
+        header.getChildren().addAll(title, subtitle);
+        return header;
+    }
+
     private VBox createRegistrationForm(Stage primaryStage) {
         VBox form = new VBox(12);
-        form.setPrefWidth(300);
 
         // Username field
-        Label usernameLabel = new Label("Username:");
-        usernameLabel.setStyle("-fx-font-size: 12; -fx-font-weight: bold;");
+        Label usernameLabel = new Label("Username");
+        usernameLabel.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: " + SECONDARY_COLOR + ";");
         TextField usernameField = new TextField();
         usernameField.setPromptText("3-20 alphanumeric characters");
-        usernameField.setPrefHeight(35);
+        usernameField.setPrefHeight(40);
+        usernameField.setStyle(getTextFieldStyle());
 
         // Email field
-        Label emailLabel = new Label("Email:");
-        emailLabel.setStyle("-fx-font-size: 12; -fx-font-weight: bold;");
+        Label emailLabel = new Label("Email Address");
+        emailLabel.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: " + SECONDARY_COLOR + ";");
         TextField emailField = new TextField();
         emailField.setPromptText("Enter your email");
-        emailField.setPrefHeight(35);
+        emailField.setPrefHeight(40);
+        emailField.setStyle(getTextFieldStyle());
 
         // Password field
-        Label passwordLabel = new Label("Password:");
-        passwordLabel.setStyle("-fx-font-size: 12; -fx-font-weight: bold;");
+        Label passwordLabel = new Label("Password");
+        passwordLabel.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: " + SECONDARY_COLOR + ";");
         PasswordField passwordField = new PasswordField();
         passwordField.setPromptText("Min 8 chars, 1 uppercase, 1 lowercase, 1 digit");
-        passwordField.setPrefHeight(35);
+        passwordField.setPrefHeight(40);
+        passwordField.setStyle(getTextFieldStyle());
 
         // Confirm password field
-        Label confirmPasswordLabel = new Label("Confirm Password:");
-        confirmPasswordLabel.setStyle("-fx-font-size: 12; -fx-font-weight: bold;");
+        Label confirmPasswordLabel = new Label("Confirm Password");
+        confirmPasswordLabel.setStyle("-fx-font-size: 13; -fx-font-weight: bold; -fx-text-fill: " + SECONDARY_COLOR + ";");
         PasswordField confirmPasswordField = new PasswordField();
         confirmPasswordField.setPromptText("Re-enter your password");
-        confirmPasswordField.setPrefHeight(35);
+        confirmPasswordField.setPrefHeight(40);
+        confirmPasswordField.setStyle(getTextFieldStyle());
 
         // Error message
         Label errorMessage = new Label();
-        errorMessage.setStyle("-fx-text-fill: #e74c3c; -fx-font-size: 11;");
+        errorMessage.setStyle("-fx-text-fill: #e74c3c; -fx-font-size: 12; -fx-font-weight: bold;");
         errorMessage.setWrapText(true);
 
         // Success message
         Label successMessage = new Label();
-        successMessage.setStyle("-fx-text-fill: #27ae60; -fx-font-size: 11;");
+        successMessage.setStyle("-fx-text-fill: #27ae60; -fx-font-size: 12; -fx-font-weight: bold;");
         successMessage.setWrapText(true);
 
         // Register button
         Button registerButton = new Button("Create Account");
-        registerButton.setPrefWidth(300);
-        registerButton.setPrefHeight(40);
-        registerButton.setStyle("-fx-padding: 10; -fx-font-size: 14; -fx-font-weight: bold; " +
-                              "-fx-background-color: #27ae60; -fx-text-fill: white;");
+        registerButton.setPrefWidth(Double.MAX_VALUE);
+        registerButton.setPrefHeight(45);
+        registerButton.setStyle(getButtonStyle(PRIMARY_COLOR));
+        registerButton.setFont(new javafx.scene.text.Font(14));
 
         registerButton.setOnAction(e -> {
             String username = usernameField.getText().trim();
@@ -109,33 +144,33 @@ public class RegistrationScreen {
 
             // Validation
             if (!ValidationUtil.isValidUsername(username)) {
-                errorMessage.setText("Invalid username. Use 3-20 alphanumeric characters");
+                errorMessage.setText("❌ Invalid username. Use 3-20 alphanumeric characters");
                 return;
             }
 
             if (!ValidationUtil.isValidEmail(email)) {
-                errorMessage.setText("Invalid email format");
+                errorMessage.setText("❌ Invalid email format");
                 return;
             }
 
             if (!PasswordUtil.isStrongPassword(password)) {
-                errorMessage.setText("Weak password. Use min 8 chars with 1 uppercase, 1 lowercase, 1 digit");
+                errorMessage.setText("❌ Weak password. Use min 8 chars with 1 uppercase, 1 lowercase, 1 digit");
                 return;
             }
 
             if (!password.equals(confirmPassword)) {
-                errorMessage.setText("Passwords do not match");
+                errorMessage.setText("❌ Passwords do not match");
                 return;
             }
 
             if (userService.userExists(username)) {
-                errorMessage.setText("Username already exists");
+                errorMessage.setText("❌ Username already exists");
                 return;
             }
 
             // Register user
             if (userService.registerUser(username, email, password)) {
-                successMessage.setText("Account created successfully! Redirecting to login...");
+                successMessage.setText("✓ Account created successfully! Redirecting to login...");
                 logger.info("User registered successfully: {}", username);
 
                 // Redirect to login after 2 seconds
@@ -147,14 +182,15 @@ public class RegistrationScreen {
                     }
                 }, 2000);
             } else {
-                errorMessage.setText("Registration failed. Please try again.");
+                errorMessage.setText("❌ Registration failed. Please try again.");
             }
         });
 
         // Back to login button
-        Button backButton = new Button("Back to Login");
-        backButton.setPrefWidth(300);
-        backButton.setStyle("-fx-padding: 8; -fx-font-size: 12;");
+        Button backButton = new Button("← Back to Login");
+        backButton.setPrefWidth(Double.MAX_VALUE);
+        backButton.setPrefHeight(40);
+        backButton.setStyle(getSecondaryButtonStyle());
         backButton.setOnAction(e -> {
             LoginScreen loginScreen = new LoginScreen();
             loginScreen.show(primaryStage);
@@ -166,9 +202,26 @@ public class RegistrationScreen {
             passwordLabel, passwordField,
             confirmPasswordLabel, confirmPasswordField,
             errorMessage, successMessage,
-            registerButton, new Separator(), backButton
+            registerButton,
+            new Separator(),
+            backButton
         );
 
         return form;
+    }
+
+    private String getTextFieldStyle() {
+        return "-fx-border-color: #bdc3c7; -fx-border-radius: 5; -fx-padding: 10; " +
+               "-fx-font-size: 12; -fx-border-width: 1;";
+    }
+
+    private String getButtonStyle(String baseColor) {
+        return "-fx-background-color: " + baseColor + "; -fx-text-fill: white; " +
+               "-fx-font-weight: bold; -fx-border-radius: 5; -fx-cursor: hand;";
+    }
+
+    private String getSecondaryButtonStyle() {
+        return "-fx-background-color: #95a5a6; -fx-text-fill: white; " +
+               "-fx-font-weight: bold; -fx-border-radius: 5; -fx-cursor: hand;";
     }
 }
