@@ -9,6 +9,7 @@ import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
@@ -28,6 +29,8 @@ public class QuizTakingScreen {
     private List<Integer> userAnswers;
     private long startTime;
     private Timer timer;
+    private Button nextButton;
+    private Button submitButton;
 
     public QuizTakingScreen(User user, Quiz quiz) {
         this.currentUser = user;
@@ -117,7 +120,7 @@ public class QuizTakingScreen {
             updateTopBar(topBar);
         });
 
-        Button nextButton = new Button("Next >");
+        nextButton = new Button("Next >");
         nextButton.setStyle("-fx-padding: 8; -fx-font-size: 12;");
         nextButton.setDisable(currentQuestionIndex == quiz.getQuestions().size() - 1);
         nextButton.setOnAction(e -> {
@@ -129,7 +132,7 @@ public class QuizTakingScreen {
             updateTopBar(topBar);
         });
 
-        Button submitButton = new Button("Submit Quiz");
+        submitButton = new Button("Submit Quiz");
         submitButton.setStyle("-fx-padding: 8; -fx-font-size: 12; -fx-background-color: #27ae60; -fx-text-fill: white;");
         submitButton.setDisable(currentQuestionIndex != quiz.getQuestions().size() - 1);
         submitButton.setOnAction(e -> submitQuiz(primaryStage));
