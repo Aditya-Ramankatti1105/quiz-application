@@ -174,7 +174,7 @@ public class MainDashboard {
                 if (empty || item == null) {
                     setText(null);
                 } else {
-                    setText(String.format("%s - %d questions | Topic: %s",
+                    setText("%s - %d questions | Topic: %s".formatted(
                         item.getTitle(), item.getQuestionCount(), item.getTopic()));
                 }
             }
@@ -203,7 +203,7 @@ public class MainDashboard {
                     setText(null);
                 } else {
                     Quiz quiz = quizService.getQuizById(item.getQuizId());
-                    setText(String.format("%s - Score: %d/%d (%.1f%%) - %s",
+                    setText("%s - Score: %d/%d (%.1f%%) - %s".formatted(
                         quiz != null ? quiz.getTitle() : "Quiz",
                         item.getScore(), item.getTotalQuestions(),
                         item.getPercentage(), item.getAttemptDate()));
@@ -243,7 +243,7 @@ public class MainDashboard {
             newRow[1] = row[0];
             newRow[2] = row[2];
             newRow[3] = row[1];
-            newRow[4] = String.format("%.1f%%", (double) row[3]);
+            newRow[4] = "%.1f%%".formatted((double) row[3]);
             leaderboardTable.getItems().add(newRow);
         }
 

@@ -76,7 +76,7 @@ public class AdminQuizManager {
         listView.getItems().clear();
         var quizzes = quizService.getAllQuizzes();
         for (var quiz : quizzes) {
-            String displayText = String.format("ID: %d | %s | Topic: %s | Questions: %d",
+            String displayText = "ID: %d | %s | Topic: %s | Questions: %d".formatted(
                 quiz.getQuizId(), quiz.getTitle(), quiz.getTopic(), quiz.getQuestionCount());
             listView.getItems().add(displayText);
         }

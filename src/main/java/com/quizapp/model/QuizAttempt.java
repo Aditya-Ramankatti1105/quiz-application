@@ -101,7 +101,7 @@ public class QuizAttempt {
     public String getTimeSpentFormatted() {
         int minutes = timeSpentSeconds / 60;
         int seconds = timeSpentSeconds % 60;
-        return String.format("%02d:%02d", minutes, seconds);
+        return "%02d:%02d".formatted(minutes, seconds);
     }
 
     @Override
@@ -112,7 +112,7 @@ public class QuizAttempt {
                 ", quizId=" + quizId +
                 ", score=" + score +
                 "/" + totalQuestions +
-                ", percentage=" + String.format("%.2f", getPercentage()) + "%" +
+                ", percentage=" + "%.2f".formatted(getPercentage()) + "%" +
                 '}';
     }
 }

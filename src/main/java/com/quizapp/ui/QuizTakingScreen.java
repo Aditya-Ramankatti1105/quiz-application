@@ -198,7 +198,7 @@ public class QuizTakingScreen {
                 long elapsedSeconds = (System.currentTimeMillis() - startTime) / 1000;
                 long minutes = elapsedSeconds / 60;
                 long seconds = elapsedSeconds % 60;
-                String timeStr = String.format("Time: %02d:%02d", minutes, seconds);
+                String timeStr = "Time: %02d:%02d".formatted(minutes, seconds);
                 javafx.application.Platform.runLater(() -> timerLabel.setText(timeStr));
             }
         }, 0, 1000);
@@ -244,13 +244,13 @@ public class QuizTakingScreen {
 
         double percentage = (double) score / total * 100;
 
-        Label scoreLabel = new Label(String.format("Score: %d / %d", score, total));
+        Label scoreLabel = new Label("Score: %d / %d".formatted(score, total));
         scoreLabel.setStyle("-fx-font-size: 24; -fx-font-weight: bold;");
 
-        Label percentageLabel = new Label(String.format("Percentage: %.1f%%", percentage));
+        Label percentageLabel = new Label("Percentage: %.1f%%".formatted(percentage));
         percentageLabel.setStyle("-fx-font-size: 18;");
 
-        Label timeLabel = new Label(String.format("Time Spent: %d:%02d", timeSpent / 60, timeSpent % 60));
+        Label timeLabel = new Label("Time Spent: %d:%02d".formatted(timeSpent / 60, timeSpent % 60));
         timeLabel.setStyle("-fx-font-size: 14;");
 
         Label feedbackLabel = new Label();
