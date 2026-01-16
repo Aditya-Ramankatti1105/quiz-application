@@ -24,6 +24,7 @@ public class AdminQuizEditor {
     private QuestionService questionService = new QuestionService();
     private int currentQuizId = -1;
     private int questionCount = 0;
+    private Button addQuestionButton;
 
     public AdminQuizEditor(User user) {
         this.currentUser = user;
@@ -112,6 +113,8 @@ public class AdminQuizEditor {
                 descriptionArea.setDisable(true);
                 topicCombo.setDisable(true);
                 questionCount = 0;
+                // Notify listeners that quiz was created
+                onQuizCreated();
             } else {
                 logger.error("Failed to create quiz - returned ID: {}", currentQuizId);
                 showAlert("Failed to create quiz. Check the console logs for details.");
@@ -170,6 +173,7 @@ public class AdminQuizEditor {
         Button addQuestionButton = new Button("Add Question");
         addQuestionButton.setStyle("-fx-padding: 10;");
         addQuestionButton.setDisable(true);
+        this.addQuestionButton = addQuestionButton;  // Store reference
         addQuestionButton.setOnAction(e -> {
             if (currentQuizId <= 0) {
                 showAlert("Please create a quiz first.");
@@ -202,11 +206,6 @@ public class AdminQuizEditor {
             }
         });
 
-        // Enable button only when quiz is created
-        if (currentQuizId > 0) {
-            addQuestionButton.setDisable(false);
-        }
-
         Button finishButton = new Button("Finish & Close");
         finishButton.setStyle("-fx-padding: 10; -fx-background-color: #27ae60; -fx-text-fill: white;");
         finishButton.setOnAction(e -> primaryStage.close());
@@ -231,5 +230,11 @@ public class AdminQuizEditor {
         alert.setHeaderText(null);
         alert.setContentText(message);
         alert.showAndWait();
+    }
+
+    private void onQuizCreated() {
+        if (addQuestionButton != null) {
+            addQuestionButton.setDisable(false);
+        }
     }
 }
