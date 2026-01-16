@@ -1,0 +1,217 @@
+package com.quizapp.service;
+
+import com.quizapp.model.User;
+import com.quizapp.util.PasswordUtil;
+import com.quizapp.util.ValidationUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.sql.*;
+import java.time.LocalDateTime;
+
+import static com.quizapp.database.DatabaseConnection.getConnection;
+
+/**
+ * Service class for user authentication and management operations.
+ */
+public class UserService {
+    private static final Logger logger = LoggerFactory.getLogger(UserService.class);
+
+    /**
+     * Register a new user
+     */
+    public boolean registerUser(String username, String email, String password) {
+        // Validate inputs
+        if (!ValidationUtil.isValidUsername(username)) {
+            logger.warn("Invalid username format: {}", username);
+            return false;
+        }
+        if (!ValidationUtil.isValidEmail(email)) {
+            logger.warn("Invalid email format: {}", email);
+            return false;
+        }
+        if (!PasswordUtil.isStrongPassword(password)) {
+            logger.warn("Weak password provided");
+            return false;
+        }
+
+        // Hash password
+        String passwordHash = PasswordUtil.hashPassword(password);
+        String salt = PasswordUtil.generateSalt();
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                 "INSERT INTO users (username, email, password_hash, password_salt, is_admin) VALUES (?, ?, ?, ?, ?)")) {
+
+            stmt.setString(1, username);
+            stmt.setString(2, email);
+            stmt.setString(3, passwordHash);
+            stmt.setString(4, salt);
+            stmt.setBoolean(5, false);
+
+            stmt.executeUpdate();
+            logger.info("User registered successfully: {}", username);
+            return true;
+
+        } catch (SQLException e) {
+            if (e.getMessage().contains("UNIQUE constraint failed")) {
+                logger.warn("Username or email already exists: {}", username);
+            } else {
+                logger.error("Error registering user: {}", username, e);
+            }
+            return false;
+        }
+    }
+
+    /**
+     * Authenticate user with username and password
+     */
+    public User loginUser(String username, String password) {
+        if (ValidationUtil.isEmpty(username) || ValidationUtil.isEmpty(password)) {
+            logger.warn("Empty username or password provided");
+            return null;
+        }
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                 "SELECT * FROM users WHERE username = ?")) {
+
+            stmt.setString(1, username);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                String storedHash = rs.getString("password_hash");
+                if (PasswordUtil.verifyPassword(password, storedHash)) {
+                    // Update last login
+                    updateLastLogin(rs.getInt("user_id"));
+
+                    User user = new User(
+                        rs.getInt("user_id"),
+                        rs.getString("username"),
+                        rs.getString("email"),
+                        rs.getString("password_hash"),
+                        rs.getString("password_salt"),
+                        rs.getBoolean("is_admin")
+                    );
+
+                    logger.info("User logged in successfully: {}", username);
+                    return user;
+                } else {
+                    logger.warn("Invalid password for user: {}", username);
+                }
+            } else {
+                logger.warn("User not found: {}", username);
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error during login for user: {}", username, e);
+        }
+
+        return null;
+    }
+
+    /**
+     * Get user by ID
+     */
+    public User getUserById(int userId) {
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM users WHERE user_id = ?")) {
+
+            stmt.setInt(1, userId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return new User(
+                    rs.getInt("user_id"),
+                    rs.getString("username"),
+                    rs.getString("email"),
+                    rs.getString("password_hash"),
+                    rs.getString("password_salt"),
+                    rs.getBoolean("is_admin")
+                );
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error retrieving user by ID: {}", userId, e);
+        }
+
+        return null;
+    }
+
+    /**
+     * Check if username exists
+     */
+    public boolean userExists(String username) {
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement("SELECT COUNT(*) FROM users WHERE username = ?")) {
+
+            stmt.setString(1, username);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getInt(1) > 0;
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error checking if user exists: {}", username, e);
+        }
+
+        return false;
+    }
+
+    /**
+     * Update last login timestamp
+     */
+    private void updateLastLogin(int userId) {
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                 "UPDATE users SET last_login = ? WHERE user_id = ?")) {
+
+            stmt.setTimestamp(1, Timestamp.valueOf(LocalDateTime.now()));
+            stmt.setInt(2, userId);
+            stmt.executeUpdate();
+
+        } catch (SQLException e) {
+            logger.warn("Error updating last login for user: {}", userId, e);
+        }
+    }
+
+    /**
+     * Change user password
+     */
+    public boolean changePassword(int userId, String oldPassword, String newPassword) {
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement("SELECT password_hash FROM users WHERE user_id = ?")) {
+
+            stmt.setInt(1, userId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                String currentHash = rs.getString("password_hash");
+                if (PasswordUtil.verifyPassword(oldPassword, currentHash)) {
+                    if (!PasswordUtil.isStrongPassword(newPassword)) {
+                        logger.warn("New password is not strong enough");
+                        return false;
+                    }
+
+                    String newHash = PasswordUtil.hashPassword(newPassword);
+                    try (PreparedStatement updateStmt = conn.prepareStatement(
+                             "UPDATE users SET password_hash = ? WHERE user_id = ?")) {
+
+                        updateStmt.setString(1, newHash);
+                        updateStmt.setInt(2, userId);
+                        updateStmt.executeUpdate();
+
+                        logger.info("Password changed successfully for user: {}", userId);
+                        return true;
+                    }
+                }
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error changing password for user: {}", userId, e);
+        }
+
+        return false;
+    }
+}

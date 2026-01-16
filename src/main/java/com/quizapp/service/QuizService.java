@@ -1,0 +1,267 @@
+package com.quizapp.service;
+
+import com.quizapp.model.Quiz;
+import com.quizapp.model.Question;
+import com.quizapp.util.ValidationUtil;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.sql.*;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.quizapp.database.DatabaseConnection.getConnection;
+
+/**
+ * Service class for quiz management operations.
+ */
+public class QuizService {
+    private static final Logger logger = LoggerFactory.getLogger(QuizService.class);
+
+    /**
+     * Create a new quiz
+     */
+    public int createQuiz(String title, String description, String topic, int createdBy) {
+        if (!ValidationUtil.isValidQuizTitle(title)) {
+            logger.warn("Invalid quiz title");
+            return -1;
+        }
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                 "INSERT INTO quizzes (title, description, topic, created_by) VALUES (?, ?, ?, ?)",
+                 Statement.RETURN_GENERATED_KEYS)) {
+
+            stmt.setString(1, title);
+            stmt.setString(2, description);
+            stmt.setString(3, topic);
+            stmt.setInt(4, createdBy);
+
+            stmt.executeUpdate();
+            ResultSet keys = stmt.getGeneratedKeys();
+
+            if (keys.next()) {
+                int quizId = keys.getInt(1);
+                logger.info("Quiz created successfully with ID: {}", quizId);
+                return quizId;
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error creating quiz: {}", title, e);
+        }
+
+        return -1;
+    }
+
+    /**
+     * Get quiz by ID with all questions and options
+     */
+    public Quiz getQuizById(int quizId) {
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM quizzes WHERE quiz_id = ?")) {
+
+            stmt.setInt(1, quizId);
+            ResultSet rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                Quiz quiz = new Quiz(
+                    rs.getInt("quiz_id"),
+                    rs.getString("title"),
+                    rs.getString("description"),
+                    rs.getString("topic"),
+                    rs.getInt("created_by")
+                );
+
+                // Load questions
+                loadQuestionsForQuiz(conn, quiz);
+
+                logger.info("Quiz retrieved: {}", quiz.getTitle());
+                return quiz;
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error retrieving quiz by ID: {}", quizId, e);
+        }
+
+        return null;
+    }
+
+    /**
+     * Get all available quizzes
+     */
+    public List<Quiz> getAllQuizzes() {
+        List<Quiz> quizzes = new ArrayList<>();
+
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            ResultSet rs = stmt.executeQuery("SELECT * FROM quizzes ORDER BY created_at DESC");
+
+            while (rs.next()) {
+                Quiz quiz = new Quiz(
+                    rs.getInt("quiz_id"),
+                    rs.getString("title"),
+                    rs.getString("description"),
+                    rs.getString("topic"),
+                    rs.getInt("created_by")
+                );
+                quizzes.add(quiz);
+            }
+
+            logger.info("Retrieved {} quizzes", quizzes.size());
+
+        } catch (SQLException e) {
+            logger.error("Error retrieving all quizzes", e);
+        }
+
+        return quizzes;
+    }
+
+    /**
+     * Get quizzes by topic
+     */
+    public List<Quiz> getQuizzesByTopic(String topic) {
+        List<Quiz> quizzes = new ArrayList<>();
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM quizzes WHERE topic = ? ORDER BY created_at DESC")) {
+
+            stmt.setString(1, topic);
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                Quiz quiz = new Quiz(
+                    rs.getInt("quiz_id"),
+                    rs.getString("title"),
+                    rs.getString("description"),
+                    rs.getString("topic"),
+                    rs.getInt("created_by")
+                );
+                quizzes.add(quiz);
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error retrieving quizzes by topic: {}", topic, e);
+        }
+
+        return quizzes;
+    }
+
+    /**
+     * Update quiz
+     */
+    public boolean updateQuiz(int quizId, String title, String description, String topic) {
+        if (!ValidationUtil.isValidQuizTitle(title)) {
+            logger.warn("Invalid quiz title for update");
+            return false;
+        }
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                 "UPDATE quizzes SET title = ?, description = ?, topic = ?, updated_at = ? WHERE quiz_id = ?")) {
+
+            stmt.setString(1, title);
+            stmt.setString(2, description);
+            stmt.setString(3, topic);
+            stmt.setTimestamp(4, Timestamp.valueOf(LocalDateTime.now()));
+            stmt.setInt(5, quizId);
+
+            stmt.executeUpdate();
+            logger.info("Quiz updated: {}", quizId);
+            return true;
+
+        } catch (SQLException e) {
+            logger.error("Error updating quiz: {}", quizId, e);
+        }
+
+        return false;
+    }
+
+    /**
+     * Delete quiz
+     */
+    public boolean deleteQuiz(int quizId) {
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement("DELETE FROM quizzes WHERE quiz_id = ?")) {
+
+            stmt.setInt(1, quizId);
+            stmt.executeUpdate();
+            logger.info("Quiz deleted: {}", quizId);
+            return true;
+
+        } catch (SQLException e) {
+            logger.error("Error deleting quiz: {}", quizId, e);
+        }
+
+        return false;
+    }
+
+    /**
+     * Load questions for a quiz
+     */
+    private void loadQuestionsForQuiz(Connection conn, Quiz quiz) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(
+                 "SELECT * FROM questions WHERE quiz_id = ? ORDER BY question_number")) {
+
+            stmt.setInt(1, quiz.getQuizId());
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                Question question = new Question(
+                    rs.getInt("question_id"),
+                    rs.getInt("quiz_id"),
+                    rs.getString("question_text"),
+                    rs.getInt("question_number")
+                );
+
+                // Load options for question
+                loadOptionsForQuestion(conn, question);
+                quiz.addQuestion(question);
+            }
+        }
+    }
+
+    /**
+     * Load options for a question
+     */
+    private void loadOptionsForQuestion(Connection conn, Question question) throws SQLException {
+        try (PreparedStatement stmt = conn.prepareStatement(
+                 "SELECT * FROM options WHERE question_id = ? ORDER BY option_number")) {
+
+            stmt.setInt(1, question.getQuestionId());
+            ResultSet rs = stmt.executeQuery();
+
+            int optionIndex = 0;
+            while (rs.next()) {
+                question.addOption(rs.getString("option_text"));
+                if (rs.getBoolean("is_correct")) {
+                    question.addCorrectAnswer(optionIndex);
+                }
+                optionIndex++;
+            }
+        }
+    }
+
+    /**
+     * Get all topics
+     */
+    public List<String> getAllTopics() {
+        List<String> topics = new ArrayList<>();
+
+        try (Connection conn = getConnection();
+             Statement stmt = conn.createStatement()) {
+
+            ResultSet rs = stmt.executeQuery("SELECT DISTINCT topic FROM quizzes ORDER BY topic");
+
+            while (rs.next()) {
+                topics.add(rs.getString("topic"));
+            }
+
+        } catch (SQLException e) {
+            logger.error("Error retrieving all topics", e);
+        }
+
+        return topics;
+    }
+}
