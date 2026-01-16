@@ -164,6 +164,7 @@ public class QuizTakingScreen {
 
         ToggleGroup group = new ToggleGroup();
         for (int i = 0; i < question.getOptions().size(); i++) {
+            final int optionIndex = i;
             RadioButton option = new RadioButton(question.getOptions().get(i));
             option.setStyle("-fx-font-size: 13;");
             option.setToggleGroup(group);
@@ -173,7 +174,7 @@ public class QuizTakingScreen {
                 option.setSelected(true);
             }
 
-            option.setOnAction(e -> userAnswers.set(currentQuestionIndex, i));
+            option.setOnAction(e -> userAnswers.set(currentQuestionIndex, optionIndex));
 
             optionsBox.getChildren().add(option);
         }
