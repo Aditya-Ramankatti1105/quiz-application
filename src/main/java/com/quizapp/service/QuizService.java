@@ -30,28 +30,34 @@ public class QuizService {
 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(
-                 "INSERT INTO quizzes (title, description, topic, created_by) VALUES (?, ?, ?, ?)",
-                 Statement.RETURN_GENERATED_KEYS)) {
+                 "INSERT INTO quizzes (title, description, topic, created_by) VALUES (?, ?, ?, ?)")) {
 
             stmt.setString(1, title);
-            stmt.setString(2, description);
+            stmt.setString(2, description != null ? description : "");
             stmt.setString(3, topic);
             stmt.setInt(4, createdBy);
 
-            stmt.executeUpdate();
-            ResultSet keys = stmt.getGeneratedKeys();
-
-            if (keys.next()) {
-                int quizId = keys.getInt(1);
-                logger.info("Quiz created successfully with ID: {}", quizId);
-                return quizId;
+            int rowsAffected = stmt.executeUpdate();
+            
+            if (rowsAffected > 0) {
+                // Get the last inserted ID using SQLite-specific approach
+                try (Statement idStmt = conn.createStatement();
+                     ResultSet idResult = idStmt.executeQuery("SELECT last_insert_rowid() as id")) {
+                    if (idResult.next()) {
+                        int quizId = idResult.getInt("id");
+                        logger.info("Quiz created successfully with ID: {}", quizId);
+                        return quizId;
+                    }
+                }
             }
+            
+            logger.error("Failed to create quiz or get generated ID");
+            return -1;
 
         } catch (SQLException e) {
-            logger.error("Error creating quiz: {}", title, e);
+            logger.error("Error creating quiz: {} - {}", title, e.getMessage(), e);
+            return -1;
         }
-
-        return -1;
     }
 
     /**

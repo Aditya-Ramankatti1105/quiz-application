@@ -101,15 +101,20 @@ public class AdminQuizEditor {
                 return;
             }
 
+            logger.info("Attempting to create quiz: title='{}', topic='{}', createdBy={}", 
+                title, topic, currentUser.getUserId());
+            
             currentQuizId = quizService.createQuiz(title, description, topic, currentUser.getUserId());
             if (currentQuizId > 0) {
-                showAlert("Quiz created successfully!");
+                showAlert("Quiz created successfully! Quiz ID: " + currentQuizId);
                 createButton.setDisable(true);
                 titleField.setDisable(true);
                 descriptionArea.setDisable(true);
                 topicCombo.setDisable(true);
+                questionCount = 0;
             } else {
-                showAlert("Failed to create quiz.");
+                logger.error("Failed to create quiz - returned ID: {}", currentQuizId);
+                showAlert("Failed to create quiz. Check the console logs for details.");
             }
         });
 
