@@ -1,0 +1,5 @@
+16:31:02.139 [JavaFX Application Thread] INFO  com.quizapp.QuizApplication - Starting Online Quiz Application
+16:31:02.611 [JavaFX Application Thread] INFO  c.q.database.DatabaseConnection - Database connection established
+16:31:02.619 [JavaFX Application Thread] INFO  com.quizapp.QuizApplication - Initializing database...
+16:31:02.620 [JavaFX Application Thread] INFO  c.q.database.DatabaseConnection - Database connection established
+16:31:02.654 [JavaFX Application Thread] INFO  c.q.database.DatabaseInitializer - Database schema initialized successfully

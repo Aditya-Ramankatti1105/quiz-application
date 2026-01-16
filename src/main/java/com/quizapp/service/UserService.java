@@ -35,9 +35,8 @@ public class UserService {
             return false;
         }
 
-        // Hash password
+        // Hash password (BCrypt includes salt in the hash)
         String passwordHash = PasswordUtil.hashPassword(password);
-        String salt = PasswordUtil.generateSalt();
 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(
@@ -46,7 +45,7 @@ public class UserService {
             stmt.setString(1, username);
             stmt.setString(2, email);
             stmt.setString(3, passwordHash);
-            stmt.setString(4, salt);
+            stmt.setString(4, ""); // BCrypt doesn't need separate salt
             stmt.setBoolean(5, false);
 
             stmt.executeUpdate();
@@ -82,16 +81,22 @@ public class UserService {
             if (rs.next()) {
                 String storedHash = rs.getString("password_hash");
                 if (PasswordUtil.verifyPassword(password, storedHash)) {
+                    // Extract all data before calling other methods
+                    int userId = rs.getInt("user_id");
+                    String email = rs.getString("email");
+                    String passwordSalt = rs.getString("password_salt");
+                    boolean isAdmin = rs.getBoolean("is_admin");
+                    
                     // Update last login
-                    updateLastLogin(rs.getInt("user_id"));
+                    updateLastLogin(userId);
 
                     User user = new User(
-                        rs.getInt("user_id"),
-                        rs.getString("username"),
-                        rs.getString("email"),
-                        rs.getString("password_hash"),
-                        rs.getString("password_salt"),
-                        rs.getBoolean("is_admin")
+                        userId,
+                        username,
+                        email,
+                        storedHash,
+                        passwordSalt,
+                        isAdmin
                     );
 
                     logger.info("User logged in successfully: {}", username);
