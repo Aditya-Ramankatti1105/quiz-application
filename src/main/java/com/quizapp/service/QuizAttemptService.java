@@ -21,24 +21,28 @@ public class QuizAttemptService {
      * Record a quiz attempt
      */
     public int recordAttempt(int userId, int quizId, int score, int totalQuestions, int timeSpentSeconds) {
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(
-                 "INSERT INTO quiz_attempts (user_id, quiz_id, score, total_questions, time_spent_seconds) VALUES (?, ?, ?, ?, ?)",
-                 Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection conn = getConnection()) {
+            // Insert the attempt
+            try (PreparedStatement stmt = conn.prepareStatement(
+                    "INSERT INTO quiz_attempts (user_id, quiz_id, score, total_questions, time_spent_seconds) VALUES (?, ?, ?, ?, ?)")) {
 
-            stmt.setInt(1, userId);
-            stmt.setInt(2, quizId);
-            stmt.setInt(3, score);
-            stmt.setInt(4, totalQuestions);
-            stmt.setInt(5, timeSpentSeconds);
+                stmt.setInt(1, userId);
+                stmt.setInt(2, quizId);
+                stmt.setInt(3, score);
+                stmt.setInt(4, totalQuestions);
+                stmt.setInt(5, timeSpentSeconds);
+                stmt.executeUpdate();
+            }
 
-            stmt.executeUpdate();
-            ResultSet keys = stmt.getGeneratedKeys();
-
-            if (keys.next()) {
-                int attemptId = keys.getInt(1);
-                logger.info("Quiz attempt recorded: User={}, Quiz={}, Score={}", userId, quizId, score);
-                return attemptId;
+            // Get the generated ID using SQLite's last_insert_rowid()
+            try (PreparedStatement idStmt = conn.prepareStatement("SELECT last_insert_rowid() as id");
+                 ResultSet rs = idStmt.executeQuery()) {
+                
+                if (rs.next()) {
+                    int attemptId = rs.getInt("id");
+                    logger.info("Quiz attempt recorded: User={}, Quiz={}, Score={}", userId, quizId, score);
+                    return attemptId;
+                }
             }
 
         } catch (SQLException e) {

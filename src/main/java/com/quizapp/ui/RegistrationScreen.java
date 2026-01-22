@@ -9,6 +9,7 @@ import javafx.scene.Scene;
 import javafx.scene.control.*;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -26,41 +27,63 @@ public class RegistrationScreen {
 
     public void show(Stage primaryStage) {
         primaryStage.setTitle("Online Quiz Application - Register");
-        primaryStage.setWidth(600);
-        primaryStage.setHeight(850);
+        
+        // Set responsive window size based on screen dimensions
+        javafx.geometry.Rectangle2D screenBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+        double screenWidth = screenBounds.getWidth();
+        double screenHeight = screenBounds.getHeight();
+        
+        // Adaptive sizing for registration screen - supports various devices
+        double minWidth = screenWidth < 1024 ? 400 : 450;
+        double minHeight = screenHeight < 768 ? 600 : 650;
+        double windowWidth = Math.max(minWidth, Math.min(800, screenWidth * 0.4));
+        double windowHeight = Math.max(minHeight, Math.min(1000, screenHeight * 0.9));
+        
+        primaryStage.setWidth(windowWidth);
+        primaryStage.setHeight(windowHeight);
         primaryStage.centerOnScreen();
+        
+        // Make window resizable with adaptive constraints
+        primaryStage.setResizable(true);
+        // Ensure minimums never exceed available screen space
+        primaryStage.setMinWidth(Math.min(minWidth, screenWidth * 0.8));
+        primaryStage.setMinHeight(Math.min(minHeight, screenHeight * 0.9));
+        primaryStage.setMaxWidth(screenWidth * 0.8);
+        primaryStage.setMaxHeight(screenHeight * 0.95);
 
         VBox root = new VBox();
-        root.setStyle("-fx-background-color: " + BG_COLOR + ";");
+        root.setStyle("-fx-background: linear-gradient(to bottom right, #f5f7fa 0%, #c3cfe2 100%);");
 
         // Header
         VBox header = createHeader();
         
-        // Content area
+        // Content area with scrolling support
+        ScrollPane scrollPane = new ScrollPane();
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: " + BG_COLOR + "; -fx-padding: 0;");
+        
         VBox contentArea = new VBox(20);
-        contentArea.setPadding(new Insets(30));
+        contentArea.setPadding(new Insets(30, 20, 30, 20));
         contentArea.setAlignment(Pos.TOP_CENTER);
         
         // Main card
         VBox card = new VBox(15);
-        card.setPadding(new Insets(40));
-        card.setStyle("-fx-background-color: white; -fx-border-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);");
-        card.setPrefWidth(400);
+        card.setPadding(new Insets(30));
+        card.setStyle("-fx-background-color: white; -fx-border-radius: 10; " +
+                     "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);");
+        card.setMaxWidth(600);
 
         // Registration Form
         VBox form = createRegistrationForm(primaryStage);
         card.getChildren().add(form);
 
         contentArea.getChildren().add(card);
+        scrollPane.setContent(contentArea);
         
-        VBox.setVgrow(contentArea, Priority.ALWAYS);
-        root.getChildren().addAll(header, contentArea);
+        VBox.setVgrow(scrollPane, Priority.ALWAYS);
+        root.getChildren().addAll(header, scrollPane);
 
-        ScrollPane scrollPane = new ScrollPane(root);
-        scrollPane.setFitToWidth(true);
-        scrollPane.setStyle("-fx-background-color: " + BG_COLOR + ";");
-
-        Scene scene = new Scene(scrollPane);
+        Scene scene = new Scene(root, windowWidth, windowHeight);
         primaryStage.setScene(scene);
         primaryStage.show();
     }

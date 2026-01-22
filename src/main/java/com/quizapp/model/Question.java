@@ -13,6 +13,7 @@ public class Question {
     private List<String> options;
     private List<Integer> correctAnswers; // indices of correct options
     private int questionNumber;
+    private String explanation; // explanation for the correct answer
 
     /**
      * Constructor for creating a new Question
@@ -81,6 +82,14 @@ public class Question {
 
     public void setQuestionNumber(int questionNumber) {
         this.questionNumber = questionNumber;
+    }
+
+    public String getExplanation() {
+        return explanation;
+    }
+
+    public void setExplanation(String explanation) {
+        this.explanation = explanation;
     }
 
     /**

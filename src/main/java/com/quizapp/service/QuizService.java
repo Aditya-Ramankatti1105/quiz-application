@@ -22,7 +22,7 @@ public class QuizService {
     /**
      * Create a new quiz
      */
-    public int createQuiz(String title, String description, String topic, int createdBy) {
+    public int createQuiz(String title, String description, String topic, int timeLimitMinutes, int createdBy) {
         if (!ValidationUtil.isValidQuizTitle(title)) {
             logger.warn("Invalid quiz title");
             return -1;
@@ -30,12 +30,13 @@ public class QuizService {
 
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement(
-                 "INSERT INTO quizzes (title, description, topic, created_by) VALUES (?, ?, ?, ?)")) {
+                 "INSERT INTO quizzes (title, description, topic, time_limit_minutes, created_by) VALUES (?, ?, ?, ?, ?)")) {
 
             stmt.setString(1, title);
             stmt.setString(2, description != null ? description : "");
             stmt.setString(3, topic);
-            stmt.setInt(4, createdBy);
+            stmt.setInt(4, timeLimitMinutes);
+            stmt.setInt(5, createdBy);
 
             int rowsAffected = stmt.executeUpdate();
             
@@ -64,6 +65,8 @@ public class QuizService {
      * Get quiz by ID with all questions and options
      */
     public Quiz getQuizById(int quizId) {
+        Quiz quiz = null;
+        
         try (Connection conn = getConnection();
              PreparedStatement stmt = conn.prepareStatement("SELECT * FROM quizzes WHERE quiz_id = ?")) {
 
@@ -71,26 +74,32 @@ public class QuizService {
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
-                Quiz quiz = new Quiz(
+                quiz = new Quiz(
                     rs.getInt("quiz_id"),
                     rs.getString("title"),
                     rs.getString("description"),
                     rs.getString("topic"),
                     rs.getInt("created_by")
                 );
-
-                // Load questions
-                loadQuestionsForQuiz(conn, quiz);
-
-                logger.info("Quiz retrieved: {}", quiz.getTitle());
-                return quiz;
+                quiz.setTimeLimitMinutes(rs.getInt("time_limit_minutes"));
             }
 
         } catch (SQLException e) {
             logger.error("Error retrieving quiz by ID: {}", quizId, e);
+            return null;
+        }
+        
+        // Load questions with a separate connection
+        if (quiz != null) {
+            try (Connection conn = getConnection()) {
+                loadQuestionsForQuiz(conn, quiz);
+                logger.info("Quiz retrieved with {} questions: {}", quiz.getQuestions().size(), quiz.getTitle());
+            } catch (SQLException e) {
+                logger.error("Error loading questions for quiz: {}", quizId, e);
+            }
         }
 
-        return null;
+        return quiz;
     }
 
     /**
@@ -102,7 +111,7 @@ public class QuizService {
         try (Connection conn = getConnection();
              Statement stmt = conn.createStatement()) {
 
-            ResultSet rs = stmt.executeQuery("SELECT * FROM quizzes ORDER BY created_at DESC");
+            ResultSet rs = stmt.executeQuery("SELECT q.*, COUNT(qs.question_id) as question_count FROM quizzes q LEFT JOIN questions qs ON q.quiz_id = qs.quiz_id GROUP BY q.quiz_id ORDER BY q.created_at DESC");
 
             while (rs.next()) {
                 Quiz quiz = new Quiz(
@@ -112,6 +121,9 @@ public class QuizService {
                     rs.getString("topic"),
                     rs.getInt("created_by")
                 );
+                // Store question count for display purposes
+                int questionCount = rs.getInt("question_count");
+                quiz.setQuestionCount(questionCount);
                 quizzes.add(quiz);
             }
 
@@ -131,7 +143,7 @@ public class QuizService {
         List<Quiz> quizzes = new ArrayList<>();
 
         try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement("SELECT * FROM quizzes WHERE topic = ? ORDER BY created_at DESC")) {
+             PreparedStatement stmt = conn.prepareStatement("SELECT q.*, COUNT(qs.question_id) as question_count FROM quizzes q LEFT JOIN questions qs ON q.quiz_id = qs.quiz_id WHERE q.topic = ? GROUP BY q.quiz_id ORDER BY q.created_at DESC")) {
 
             stmt.setString(1, topic);
             ResultSet rs = stmt.executeQuery();
@@ -144,6 +156,8 @@ public class QuizService {
                     rs.getString("topic"),
                     rs.getInt("created_by")
                 );
+                int questionCount = rs.getInt("question_count");
+                quiz.setQuestionCount(questionCount);
                 quizzes.add(quiz);
             }
 
@@ -220,6 +234,12 @@ public class QuizService {
                     rs.getString("question_text"),
                     rs.getInt("question_number")
                 );
+                
+                // Load explanation
+                String explanation = rs.getString("explanation");
+                if (explanation != null) {
+                    question.setExplanation(explanation);
+                }
 
                 // Load options for question
                 loadOptionsForQuestion(conn, question);

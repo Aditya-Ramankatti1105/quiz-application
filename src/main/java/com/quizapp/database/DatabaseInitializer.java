@@ -38,6 +38,7 @@ public class DatabaseInitializer {
                 "title TEXT NOT NULL," +
                 "description TEXT," +
                 "topic TEXT NOT NULL," +
+                "time_limit_minutes INTEGER DEFAULT 0," +
                 "created_by INTEGER NOT NULL," +
                 "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
                 "updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
@@ -50,6 +51,7 @@ public class DatabaseInitializer {
                 "quiz_id INTEGER NOT NULL," +
                 "question_text TEXT NOT NULL," +
                 "question_number INTEGER NOT NULL," +
+                "explanation TEXT," +
                 "created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP," +
                 "FOREIGN KEY (quiz_id) REFERENCES quizzes(quiz_id) ON DELETE CASCADE" +
                 ")");

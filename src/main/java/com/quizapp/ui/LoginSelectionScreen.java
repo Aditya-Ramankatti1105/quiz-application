@@ -1,13 +1,18 @@
 package com.quizapp.ui;
 
+import javafx.animation.*;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
+import javafx.scene.effect.DropShadow;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.scene.paint.Color;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
+import javafx.util.Duration;
 
 /**
  * Login selection screen allowing users to choose between Admin and User login.
@@ -20,12 +25,27 @@ public class LoginSelectionScreen {
 
     public void show(Stage primaryStage) {
         primaryStage.setTitle("Online Quiz Application - Select Login Type");
-        primaryStage.setWidth(600);
-        primaryStage.setHeight(700);
+        
+        // Set responsive window size based on screen dimensions
+        javafx.geometry.Rectangle2D screenBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+        double screenWidth = screenBounds.getWidth();
+        double screenHeight = screenBounds.getHeight();
+        
+        // Set window size responsively
+        double windowWidth = Math.max(500, Math.min(800, screenWidth * 0.4));
+        double windowHeight = Math.max(600, Math.min(900, screenHeight * 0.8));
+        
+        primaryStage.setWidth(windowWidth);
+        primaryStage.setHeight(windowHeight);
         primaryStage.centerOnScreen();
+        
+        // Make window resizable with constraints
+        primaryStage.setResizable(true);
+        primaryStage.setMinWidth(450);
+        primaryStage.setMinHeight(550);
 
         VBox root = new VBox();
-        root.setStyle("-fx-background-color: " + BG_COLOR + ";");
+        root.setStyle("-fx-background: linear-gradient(to bottom right, #667eea 0%, #764ba2 50%, #f093fb 100%);");
 
         // Header
         VBox header = createHeader();
@@ -36,28 +56,30 @@ public class LoginSelectionScreen {
         contentArea.setPadding(new Insets(60, 40, 60, 40));
         contentArea.setAlignment(Pos.CENTER);
 
-        // Admin Login Button
+        // Admin Login Button with animations
         Button adminButton = new Button("👨‍💼 Admin Login");
-        adminButton.setPrefWidth(250);
-        adminButton.setPrefHeight(80);
+        adminButton.setPrefWidth(280);
+        adminButton.setPrefHeight(85);
         adminButton.setStyle(getButtonStyle(ADMIN_COLOR));
-        adminButton.setFont(new javafx.scene.text.Font(16));
+        adminButton.setFont(new javafx.scene.text.Font(18));
+        addButtonAnimation(adminButton, ADMIN_COLOR);
         adminButton.setOnAction(e -> showAdminLogin(primaryStage));
 
-        // User Login Button
+        // User Login Button with animations
         Button userButton = new Button("👤 User Login");
-        userButton.setPrefWidth(250);
-        userButton.setPrefHeight(80);
+        userButton.setPrefWidth(280);
+        userButton.setPrefHeight(85);
         userButton.setStyle(getButtonStyle(USER_COLOR));
-        userButton.setFont(new javafx.scene.text.Font(16));
+        userButton.setFont(new javafx.scene.text.Font(18));
+        addButtonAnimation(userButton, USER_COLOR);
         userButton.setOnAction(e -> showUserLogin(primaryStage));
 
-        // Description labels
+        // Description labels with white text
         Label adminDesc = new Label("Administrators can create and\nmanage quizzes");
-        adminDesc.setStyle("-fx-font-size: 12; -fx-text-fill: #7f8c8d; -fx-alignment: center;");
+        adminDesc.setStyle("-fx-font-size: 14; -fx-text-fill: rgba(255,255,255,0.9); -fx-alignment: center;");
 
         Label userDesc = new Label("Regular users can take and\ntrack their quiz attempts");
-        userDesc.setStyle("-fx-font-size: 12; -fx-text-fill: #7f8c8d; -fx-alignment: center;");
+        userDesc.setStyle("-fx-font-size: 14; -fx-text-fill: rgba(255,255,255,0.9); -fx-alignment: center;");
 
         VBox adminBox = new VBox(10);
         adminBox.setAlignment(Pos.CENTER);
@@ -79,17 +101,25 @@ public class LoginSelectionScreen {
 
     private VBox createHeader() {
         VBox header = new VBox();
-        header.setStyle("-fx-background-color: " + PRIMARY_COLOR + ";");
-        header.setPadding(new Insets(30));
+        header.setStyle("-fx-background-color: transparent;");
+        header.setPadding(new Insets(40));
         header.setAlignment(Pos.CENTER);
 
         Label title = new Label("📚 Online Quiz Application");
-        title.setStyle("-fx-font-size: 28; -fx-font-weight: bold; -fx-text-fill: white;");
+        title.setStyle("-fx-font-size: 36; -fx-font-weight: bold; -fx-text-fill: white; " +
+                      "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.5), 15, 0, 0, 3);");
 
         Label subtitle = new Label("Select Login Type");
-        subtitle.setStyle("-fx-font-size: 14; -fx-text-fill: #ecf0f1;");
+        subtitle.setStyle("-fx-font-size: 18; -fx-text-fill: #ffffff; -fx-opacity: 0.95;");
 
         header.getChildren().addAll(title, subtitle);
+        
+        // Fade-in animation
+        FadeTransition fadeIn = new FadeTransition(Duration.millis(1000), header);
+        fadeIn.setFromValue(0);
+        fadeIn.setToValue(1);
+        fadeIn.play();
+        
         return header;
     }
 
@@ -105,7 +135,28 @@ public class LoginSelectionScreen {
 
     private String getButtonStyle(String color) {
         return "-fx-background-color: " + color + "; -fx-text-fill: white; " +
-               "-fx-font-weight: bold; -fx-border-radius: 8; -fx-cursor: hand; " +
-               "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 5, 0, 0, 2);";
+               "-fx-font-weight: bold; -fx-font-size: 14; -fx-border-radius: 12; -fx-background-radius: 12; " +
+               "-fx-padding: 15 30; -fx-cursor: hand; " +
+               "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.35), 15, 0, 0, 5);";
+    }
+    
+    private void addButtonAnimation(Button button, String color) {
+        button.setOnMouseEntered(e -> {
+            ScaleTransition st = new ScaleTransition(Duration.millis(150), button);
+            st.setToX(1.08);
+            st.setToY(1.08);
+            st.play();
+            button.setStyle("-fx-background-color: derive(" + color + ", 15%); -fx-text-fill: white; " +
+                          "-fx-font-weight: bold; -fx-border-radius: 15; -fx-background-radius: 15; " +
+                          "-fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.6), 18, 0, 0, 6);");
+        });
+        
+        button.setOnMouseExited(e -> {
+            ScaleTransition st = new ScaleTransition(Duration.millis(150), button);
+            st.setToX(1.0);
+            st.setToY(1.0);
+            st.play();
+            button.setStyle(getButtonStyle(color));
+        });
     }
 }

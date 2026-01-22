@@ -48,7 +48,7 @@ public class ValidationUtil {
      * Validate question text
      */
     public static boolean isValidQuestionText(String text) {
-        return !isEmpty(text) && text.length() >= 5 && text.length() <= 500;
+        return !isEmpty(text) && text.length() >= 3 && text.length() <= 500;
     }
 
     /**

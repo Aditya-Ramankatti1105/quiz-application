@@ -12,10 +12,12 @@ public class Quiz {
     private String title;
     private String description;
     private String topic;
+    private int timeLimitMinutes; // 0 means no time limit
     private int createdBy;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     private List<Question> questions;
+    private int questionCount; // For display purposes when questions aren't loaded
 
     /**
      * Constructor for creating a new Quiz
@@ -63,6 +65,14 @@ public class Quiz {
         this.topic = topic;
     }
 
+    public int getTimeLimitMinutes() {
+        return timeLimitMinutes;
+    }
+
+    public void setTimeLimitMinutes(int timeLimitMinutes) {
+        this.timeLimitMinutes = timeLimitMinutes;
+    }
+
     public int getCreatedBy() {
         return createdBy;
     }
@@ -100,7 +110,12 @@ public class Quiz {
     }
 
     public int getQuestionCount() {
-        return questions.size();
+        // If questions are loaded, return their count; otherwise return stored count
+        return questions.size() > 0 ? questions.size() : questionCount;
+    }
+    
+    public void setQuestionCount(int questionCount) {
+        this.questionCount = questionCount;
     }
 
     @Override

@@ -8,6 +8,8 @@ import org.slf4j.LoggerFactory;
 
 import java.sql.*;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.quizapp.database.DatabaseConnection.getConnection;
 
@@ -218,5 +220,41 @@ public class UserService {
         }
 
         return false;
+    }
+
+    /**
+     * Get all registered users
+     */
+    public List<User> getAllUsers() {
+        List<User> users = new ArrayList<>();
+
+        try (Connection conn = getConnection();
+             PreparedStatement stmt = conn.prepareStatement(
+                     "SELECT user_id, username, email, is_admin, created_at FROM users ORDER BY created_at DESC")) {
+
+            ResultSet rs = stmt.executeQuery();
+
+            while (rs.next()) {
+                User user = new User();
+                user.setUserId(rs.getInt("user_id"));
+                user.setUsername(rs.getString("username"));
+                user.setEmail(rs.getString("email"));
+                user.setAdmin(rs.getBoolean("is_admin"));
+                
+                Timestamp createdAtTimestamp = rs.getTimestamp("created_at");
+                if (createdAtTimestamp != null) {
+                    user.setCreatedAt(createdAtTimestamp.toLocalDateTime());
+                }
+                
+                users.add(user);
+            }
+
+            logger.info("Retrieved {} users from database", users.size());
+
+        } catch (SQLException e) {
+            logger.error("Error retrieving all users", e);
+        }
+
+        return users;
     }
 }

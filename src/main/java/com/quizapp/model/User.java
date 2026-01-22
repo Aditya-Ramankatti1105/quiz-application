@@ -16,6 +16,12 @@ public class User {
     private boolean isAdmin;
 
     /**
+     * Default constructor
+     */
+    public User() {
+    }
+
+    /**
      * Constructor for creating a new User
      */
     public User(int userId, String username, String email, String passwordHash, 

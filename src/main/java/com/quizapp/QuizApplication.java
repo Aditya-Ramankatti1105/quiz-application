@@ -2,6 +2,7 @@ package com.quizapp;
 
 import com.quizapp.database.DatabaseConnection;
 import com.quizapp.database.DatabaseInitializer;
+import com.quizapp.database.DatabaseMigration;
 import com.quizapp.ui.LoginSelectionScreen;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -24,6 +25,10 @@ public class QuizApplication extends Application {
                 logger.info("Initializing database...");
                 DatabaseInitializer.initializeDatabase();
             }
+            
+            // Run database migrations
+            logger.info("Running database migrations...");
+            DatabaseMigration.runMigrations();
 
             // Show login selection screen
             LoginSelectionScreen selectionScreen = new LoginSelectionScreen();

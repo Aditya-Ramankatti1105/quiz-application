@@ -21,27 +21,39 @@ public class QuestionService {
      * Create a new question
      */
     public int createQuestion(int quizId, String questionText, int questionNumber) {
+        return createQuestion(quizId, questionText, questionNumber, null);
+    }
+
+    /**
+     * Create a new question with explanation
+     */
+    public int createQuestion(int quizId, String questionText, int questionNumber, String explanation) {
         if (!ValidationUtil.isValidQuestionText(questionText)) {
             logger.warn("Invalid question text");
             return -1;
         }
 
-        try (Connection conn = getConnection();
-             PreparedStatement stmt = conn.prepareStatement(
-                 "INSERT INTO questions (quiz_id, question_text, question_number) VALUES (?, ?, ?)",
-                 Statement.RETURN_GENERATED_KEYS)) {
+        try (Connection conn = getConnection()) {
+            // Insert the question
+            try (PreparedStatement stmt = conn.prepareStatement(
+                    "INSERT INTO questions (quiz_id, question_text, question_number, explanation) VALUES (?, ?, ?, ?)")) {
+                
+                stmt.setInt(1, quizId);
+                stmt.setString(2, questionText);
+                stmt.setInt(3, questionNumber);
+                stmt.setString(4, explanation);
+                stmt.executeUpdate();
+            }
 
-            stmt.setInt(1, quizId);
-            stmt.setString(2, questionText);
-            stmt.setInt(3, questionNumber);
-
-            stmt.executeUpdate();
-            ResultSet keys = stmt.getGeneratedKeys();
-
-            if (keys.next()) {
-                int questionId = keys.getInt(1);
-                logger.info("Question created with ID: {}", questionId);
-                return questionId;
+            // Get the generated ID using SQLite's last_insert_rowid()
+            try (PreparedStatement idStmt = conn.prepareStatement("SELECT last_insert_rowid() as id");
+                 ResultSet rs = idStmt.executeQuery()) {
+                
+                if (rs.next()) {
+                    int questionId = rs.getInt("id");
+                    logger.info("Question created with ID: {}", questionId);
+                    return questionId;
+                }
             }
 
         } catch (SQLException e) {
@@ -97,6 +109,12 @@ public class QuestionService {
                     rs.getString("question_text"),
                     rs.getInt("question_number")
                 );
+                
+                // Load explanation
+                String explanation = rs.getString("explanation");
+                if (explanation != null) {
+                    question.setExplanation(explanation);
+                }
 
                 // Load options
                 loadOptionsForQuestion(conn, question);

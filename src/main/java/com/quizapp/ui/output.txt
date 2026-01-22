@@ -1,0 +1,4 @@
+$env:JAVA_HOME="C:\Users\Dell\.jdk\jdk-21.0.8"
+$env:PATH="C:\Users\Dell\.jdk\jdk-21.0.8\bin;C:\Users\Dell\.maven\maven-3.9.12\bin;$env:PATH"
+cd "d:\quiz application"
+mvn javafx:run

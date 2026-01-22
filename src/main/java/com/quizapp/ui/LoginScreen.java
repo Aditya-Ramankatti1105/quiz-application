@@ -10,6 +10,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.layout.VBox;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,35 +29,60 @@ public class LoginScreen {
 
     public void show(Stage primaryStage) {
         primaryStage.setTitle("Online Quiz Application - Login");
-        primaryStage.setWidth(600);
-        primaryStage.setHeight(700);
+        
+        // Set responsive window size based on screen dimensions
+        javafx.geometry.Rectangle2D screenBounds = javafx.stage.Screen.getPrimary().getVisualBounds();
+        double screenWidth = screenBounds.getWidth();
+        double screenHeight = screenBounds.getHeight();
+        
+        // Adaptive sizing for login screen - works on small to large displays
+        double minWidth = screenWidth < 1024 ? 400 : 450;
+        double minHeight = screenHeight < 768 ? 500 : 550;
+        double windowWidth = Math.max(minWidth, Math.min(800, screenWidth * 0.4));
+        double windowHeight = Math.max(minHeight, Math.min(900, screenHeight * 0.8));
+        
+        primaryStage.setWidth(windowWidth);
+        primaryStage.setHeight(windowHeight);
         primaryStage.centerOnScreen();
+        
+        // Make window resizable with adaptive constraints
+        primaryStage.setResizable(true);
+        primaryStage.setMinWidth(Math.min(minWidth, screenWidth * 0.8));
+        primaryStage.setMinHeight(Math.min(minHeight, screenHeight * 0.9));
+        primaryStage.setMaxWidth(screenWidth * 0.8);
+        primaryStage.setMaxHeight(screenHeight * 0.95);
 
         VBox root = new VBox();
-        root.setStyle("-fx-background-color: " + BG_COLOR + ";");
+        root.setStyle("-fx-background: linear-gradient(to bottom right, #f5f7fa 0%, #c3cfe2 100%);");
 
         // Header
         VBox header = createHeader();
         
-        // Content area
+        // Content area with scrolling support
+        ScrollPane scrollPane = new ScrollPane();
+        scrollPane.setFitToWidth(true);
+        scrollPane.setStyle("-fx-background-color: " + BG_COLOR + "; -fx-padding: 0;");
+        
         VBox contentArea = new VBox(20);
-        contentArea.setPadding(new Insets(40));
+        contentArea.setPadding(new Insets(30, 20, 30, 20));
         contentArea.setAlignment(Pos.TOP_CENTER);
         
-        // Main card
+        // Main card with modern styling
         VBox card = new VBox(15);
-        card.setPadding(new Insets(40));
-        card.setStyle("-fx-background-color: white; -fx-border-radius: 10; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 2);");
-        card.setPrefWidth(400);
+        card.setPadding(new Insets(35));
+        card.setStyle("-fx-background-color: rgba(255, 255, 255, 0.95); -fx-border-radius: 15; " +
+                     "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 20, 0, 0, 8);");
+        card.setMaxWidth(600);
 
         // Login Form
         VBox loginForm = createLoginForm(primaryStage);
         card.getChildren().add(loginForm);
 
         contentArea.getChildren().add(card);
+        scrollPane.setContent(contentArea);
         
-        VBox.setVgrow(contentArea, Priority.ALWAYS);
-        root.getChildren().addAll(header, contentArea);
+        VBox.setVgrow(scrollPane, Priority.ALWAYS);
+        root.getChildren().addAll(header, scrollPane);
 
         Scene scene = new Scene(root);
         primaryStage.setScene(scene);
@@ -175,18 +201,21 @@ public class LoginScreen {
     }
 
     private String getTextFieldStyle() {
-        return "-fx-border-color: #bdc3c7; -fx-border-radius: 5; -fx-padding: 10; " +
-               "-fx-font-size: 12; -fx-border-width: 1;";
+        return "-fx-border-color: #e0e0e0; -fx-border-radius: 8; -fx-padding: 12; " +
+               "-fx-font-size: 13; -fx-border-width: 1; -fx-background-color: #f9f9f9; " +
+               "-fx-text-fill: #333;";
     }
 
     private String getButtonStyle(String baseColor, String hoverColor) {
         return "-fx-background-color: " + baseColor + "; -fx-text-fill: white; " +
-               "-fx-font-weight: bold; -fx-border-radius: 5; -fx-cursor: hand;";
+               "-fx-font-weight: bold; -fx-font-size: 13; -fx-border-radius: 8; " +
+               "-fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 12, 0, 0, 4);";
     }
 
     private String getSecondaryButtonStyle() {
-        return "-fx-background-color: #95a5a6; -fx-text-fill: white; " +
-               "-fx-font-weight: bold; -fx-border-radius: 5; -fx-cursor: hand;";
+        return "-fx-background-color: #7f8c8d; -fx-text-fill: white; " +
+               "-fx-font-weight: bold; -fx-font-size: 13; -fx-border-radius: 8; " +
+               "-fx-cursor: hand; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.2), 10, 0, 0, 3);";
     }
 }
 
