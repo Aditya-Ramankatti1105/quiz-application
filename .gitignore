@@ -1,0 +1,32 @@
+# Database files (contains user data - should not be shared)
+*.db
+*.sqlite
+quiz_app.db
+
+# Log files
+*.log
+quiz_app.log
+
+# Maven build files
+target/
+*.class
+
+# IDE settings
+.vscode/
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Compiled files
+*.class
+
+# Package files
+*.jar
+*.war
+*.zip
+
+# Internal documentation (not for customers)
+DELIVERY_SUMMARY_FOR_YOU.md
